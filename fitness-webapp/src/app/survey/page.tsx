@@ -2,6 +2,7 @@
 
 import { useState, FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { Icon } from "@/components/ui";
 import {
   Sex,
   ActivityLevel,
@@ -15,30 +16,16 @@ import {
   EXERCISE_LABELS,
 } from "@/lib/fitness";
 
-<<<<<<< HEAD
 function Question({ n, total, label, children }: { n: number; total: number; label: string; children: React.ReactNode }) {
-=======
-function Question({
-  n,
-  total,
-  label,
-  children,
-}: {
-  n: number;
-  total: number;
-  label: string;
-  children: React.ReactNode;
-}) {
->>>>>>> c63983da0c058de1c0eb418df1f3c576dfab5b4d
   return (
-    <div className="py-7 border-b border-line">
-      <div className="flex items-baseline justify-between mb-3">
-        <label className="text-base text-ink">{label}</label>
-        <span className="text-xs text-ink/40 readout">
-          {n} / {total}
-        </span>
-      </div>
+    <div className="flex gap-4 py-6 first:pt-0 last:pb-0">
+      <span className="readout flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-soft text-sm font-bold text-brand" aria-label={`Question ${n} of ${total}`}>
+        {n}
+      </span>
+      <div className="min-w-0 flex-1">
+      <label className="mb-3 block pt-1 font-semibold text-ink">{label}</label>
       {children}
+      </div>
     </div>
   );
 }
@@ -59,15 +46,8 @@ function RadioRow<T extends string>({
           type="button"
           key={opt.value}
           onClick={() => onChange(opt.value)}
-          className={`px-3.5 py-2 text-sm border transition-colors ${
-<<<<<<< HEAD
-            value === opt.value ? "bg-glaucous text-chalk border-glaucous" : "bg-chalk text-ink border-line hover:border-glaucous/60"
-=======
-            value === opt.value
-              ? "bg-glaucous text-chalk border-glaucous"
-              : "bg-chalk text-ink border-line hover:border-glaucous/60"
->>>>>>> c63983da0c058de1c0eb418df1f3c576dfab5b4d
-          }`}
+          aria-pressed={value === opt.value}
+          className={`chip ${value === opt.value ? "chip-active" : ""}`}
         >
           {opt.label}
         </button>
@@ -85,6 +65,7 @@ export default function SurveyPage() {
   const [mealType, setMealType] = useState<MealType>(MealType.breakfast);
   const [exerciseCategory, setExerciseCategory] = useState<ExerciseCategory>(ExerciseCategory.cardio);
 
+  const [birthYear, setBirthYear] = useState("");
   const [weight, setWeight] = useState("");
   const [heightMetric, setHeightMetric] = useState("");
   const [heightFeet, setHeightFeet] = useState("");
@@ -98,6 +79,13 @@ export default function SurveyPage() {
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError(null);
+
+    const birthYearNum = Number(birthYear);
+    const thisYear = new Date().getFullYear();
+    if (!Number.isInteger(birthYearNum) || birthYearNum < thisYear - 110 || birthYearNum > thisYear - 13) {
+      setError("Enter your birth year (you need to be 13 or older).");
+      return;
+    }
 
     const weightNum = Number(weight);
     if (!Number.isFinite(weightNum) || weightNum <= 0) {
@@ -135,6 +123,7 @@ export default function SurveyPage() {
           unitSystem,
           heightUnit: isMetric ? HeightUnit.meter : HeightUnit.ftin,
           weightUnit: isMetric ? WeightUnit.kg : WeightUnit.lbs,
+          birthYear: birthYearNum,
           weight: weightNum,
           height: heightValue,
         }),
@@ -154,19 +143,17 @@ export default function SurveyPage() {
   }
 
   return (
-    <div className="min-h-screen px-6 py-16">
-      <div className="max-w-xl mx-auto">
-        <p className="font-display text-xl tracking-tight text-ink">Set up your log</p>
-<<<<<<< HEAD
-        <p className="mt-1 text-sm text-ink/60">A few questions, once. You can update these later from your dashboard.</p>
-=======
-        <p className="mt-1 text-sm text-ink/60">
-          A few questions, once. You can update these later from your dashboard.
-        </p>
->>>>>>> c63983da0c058de1c0eb418df1f3c576dfab5b4d
+    <div className="page">
+      <div className="page-inner">
+        <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-light to-brand text-white shadow-brand">
+          <Icon name="target" className="h-6 w-6" />
+        </span>
+        <h1 className="page-title">Set up your log</h1>
+        <p className="page-subtitle">A few questions, once. You can update these later from your dashboard.</p>
 
-        <form onSubmit={handleSubmit} className="mt-6">
-          <Question n={1} total={7} label="Sex">
+        <form onSubmit={handleSubmit}>
+          <div className="card divide-y divide-line p-6">
+          <Question n={1} total={8} label="Sex">
             <RadioRow
               value={sex}
               onChange={setSex}
@@ -177,7 +164,21 @@ export default function SurveyPage() {
             />
           </Question>
 
-          <Question n={2} total={7} label="Unit system">
+          <Question n={2} total={8} label="Birth year">
+            <input
+              type="number"
+              inputMode="numeric"
+              min={new Date().getFullYear() - 110}
+              max={new Date().getFullYear() - 13}
+              value={birthYear}
+              onChange={(e) => setBirthYear(e.target.value)}
+              placeholder="e.g. 1996"
+              className="w-full max-w-xs input"
+            />
+            <p className="mt-2 text-xs text-ink/60">Used to estimate how many calories you burn each day.</p>
+          </Question>
+
+          <Question n={3} total={8} label="Unit system">
             <RadioRow
               value={unitSystem}
               onChange={setUnitSystem}
@@ -188,7 +189,7 @@ export default function SurveyPage() {
             />
           </Question>
 
-          <Question n={3} total={7} label={`Weight (${isMetric ? "kg" : "lbs"})`}>
+          <Question n={4} total={8} label={`Weight (${isMetric ? "kg" : "lbs"})`}>
             <input
               type="number"
               step="0.1"
@@ -196,11 +197,11 @@ export default function SurveyPage() {
               value={weight}
               onChange={(e) => setWeight(e.target.value)}
               placeholder={isMetric ? "e.g. 72" : "e.g. 160"}
-              className="w-full max-w-xs bg-chalk border border-line px-3 py-2 text-ink placeholder:text-ink/30 focus:outline-none focus:ring-2 focus:ring-glaucous/50 focus:border-glaucous"
+              className="w-full max-w-xs input"
             />
           </Question>
 
-          <Question n={4} total={7} label={isMetric ? "Height (meters)" : "Height (feet and inches)"}>
+          <Question n={5} total={8} label={isMetric ? "Height (meters)" : "Height (feet and inches)"}>
             {isMetric ? (
               <input
                 type="number"
@@ -209,18 +210,17 @@ export default function SurveyPage() {
                 value={heightMetric}
                 onChange={(e) => setHeightMetric(e.target.value)}
                 placeholder="e.g. 1.75"
-                className="w-full max-w-xs bg-chalk border border-line px-3 py-2 text-ink placeholder:text-ink/30 focus:outline-none focus:ring-2 focus:ring-glaucous/50 focus:border-glaucous"
+                className="w-full max-w-xs input"
               />
             ) : (
               <div className="flex gap-3 max-w-xs">
-<<<<<<< HEAD
                 <input
                   type="number"
                   min="0"
                   value={heightFeet}
                   onChange={(e) => setHeightFeet(e.target.value)}
                   placeholder="ft"
-                  className="flex-1 bg-chalk border border-line px-3 py-2 text-ink placeholder:text-ink/30 focus:outline-none focus:ring-2 focus:ring-glaucous/50 focus:border-glaucous"
+                  className="flex-1 input"
                 />
                 <input
                   type="number"
@@ -228,35 +228,13 @@ export default function SurveyPage() {
                   value={heightInches}
                   onChange={(e) => setHeightInches(e.target.value)}
                   placeholder="in"
-                  className="flex-1 bg-chalk border border-line px-3 py-2 text-ink placeholder:text-ink/30 focus:outline-none focus:ring-2 focus:ring-glaucous/50 focus:border-glaucous"
+                  className="flex-1 input"
                 />
-=======
-                <div className="flex-1">
-                  <input
-                    type="number"
-                    min="0"
-                    value={heightFeet}
-                    onChange={(e) => setHeightFeet(e.target.value)}
-                    placeholder="ft"
-                    className="w-full bg-chalk border border-line px-3 py-2 text-ink placeholder:text-ink/30 focus:outline-none focus:ring-2 focus:ring-glaucous/50 focus:border-glaucous"
-                  />
-                </div>
-                <div className="flex-1">
-                  <input
-                    type="number"
-                    min="0"
-                    value={heightInches}
-                    onChange={(e) => setHeightInches(e.target.value)}
-                    placeholder="in"
-                    className="w-full bg-chalk border border-line px-3 py-2 text-ink placeholder:text-ink/30 focus:outline-none focus:ring-2 focus:ring-glaucous/50 focus:border-glaucous"
-                  />
-                </div>  
->>>>>>> c63983da0c058de1c0eb418df1f3c576dfab5b4d
               </div>
             )}
           </Question>
 
-          <Question n={5} total={7} label="Activity level">
+          <Question n={6} total={8} label="Activity level">
             <RadioRow
               value={activityLevel}
               onChange={setActivityLevel}
@@ -264,7 +242,7 @@ export default function SurveyPage() {
             />
           </Question>
 
-          <Question n={6} total={7} label="Meal you log most often">
+          <Question n={7} total={8} label="Meal you log most often">
             <RadioRow
               value={mealType}
               onChange={setMealType}
@@ -272,20 +250,22 @@ export default function SurveyPage() {
             />
           </Question>
 
-          <Question n={7} total={7} label="Preferred exercise category">
+          <Question n={8} total={8} label="Preferred exercise category">
             <RadioRow
               value={exerciseCategory}
               onChange={setExerciseCategory}
               options={Object.values(ExerciseCategory).map((v) => ({ value: v, label: EXERCISE_LABELS[v] }))}
             />
           </Question>
+          </div>
 
-          {error && <p className="mt-5 text-sm text-clay">{error}</p>}
+
+          {error && <p className="mt-5 alert-error">{error}</p>}
 
           <button
             type="submit"
             disabled={loading}
-            className="mt-8 bg-glaucous text-chalk px-6 py-2.5 font-medium hover:bg-glaucousDark transition-colors disabled:opacity-60"
+            className="btn-primary mt-6 w-full py-3 text-base sm:w-auto sm:px-8"
           >
             {loading ? "Saving…" : "Save and see my dashboard"}
           </button>

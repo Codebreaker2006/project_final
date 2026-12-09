@@ -1,13 +1,9 @@
 "use client";
 
-<<<<<<< HEAD
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
-=======
-import { useMemo, useState } from "react";
->>>>>>> c63983da0c058de1c0eb418df1f3c576dfab5b4d
 import {
   ProfileData,
   Sex,
@@ -20,8 +16,11 @@ import {
   MEAL_LABELS,
   EXERCISE_LABELS,
 } from "@/lib/fitness";
-<<<<<<< HEAD
 import { sumMacros, roundMacros, Macros } from "@/lib/nutrition/types";
+import { Icon, IconName, MacroBars, MacroRing } from "@/components/ui";
+import { GoalSettings, buildPlan, targetFor } from "@/lib/goals";
+import { todayKey } from "@/lib/periods";
+import { StatusShape } from "@/components/progress/StatusMark";
 
 type Tab = "profile" | "bmi" | "ideal" | "today";
 
@@ -36,48 +35,66 @@ interface LogEntry {
   carbs_g: number;
   fat_g: number;
 }
-=======
 
-type Tab = "profile" | "bmi" | "ideal";
->>>>>>> c63983da0c058de1c0eb418df1f3c576dfab5b4d
-
-const BMI_SCALE: { label: string; range: string; active: (bmi: number) => boolean }[] = [
-  { label: "Underweight", range: "below 18.5", active: (b) => b < 18.5 },
-  { label: "Normal weight", range: "18.5 – 24.9", active: (b) => b >= 18.5 && b < 25 },
-  { label: "Overweight", range: "25 – 29.9", active: (b) => b >= 25 && b < 30 },
-  { label: "Obese", range: "30 and above", active: (b) => b >= 30 },
+// Gauge runs from BMI 15 to 35; each band's share of the bar follows its range.
+const GAUGE_MIN = 15;
+const GAUGE_MAX = 35;
+const BMI_SCALE: { label: string; range: string; from: number; to: number; color: string; active: (bmi: number) => boolean }[] = [
+  { label: "Underweight", range: "below 18.5", from: 15, to: 18.5, color: "bg-sky-400", active: (b) => b < 18.5 },
+  { label: "Normal weight", range: "18.5 – 24.9", from: 18.5, to: 25, color: "bg-brand-light", active: (b) => b >= 18.5 && b < 25 },
+  { label: "Overweight", range: "25 – 29.9", from: 25, to: 30, color: "bg-carbs", active: (b) => b >= 25 && b < 30 },
+  { label: "Obese", range: "30 and above", from: 30, to: 35, color: "bg-fat", active: (b) => b >= 30 },
 ];
 
-<<<<<<< HEAD
-const QUICK_ACTIONS: { href: string; label: string }[] = [
-  { href: "/log/search", label: "Search & weigh" },
-  { href: "/log/barcode", label: "Scan barcode" },
-  { href: "/log/photo", label: "AI meal scan" },
-  { href: "/recipes", label: "Recipes" },
-  { href: "/compare", label: "Compare products" },
+const QUICK_ACTIONS: { href: string; label: string; hint: string; icon: IconName; tint: string }[] = [
+  { href: "/log/search", label: "Search & weigh", hint: "USDA database", icon: "search", tint: "bg-brand-soft text-brand" },
+  { href: "/log/barcode", label: "Scan barcode", hint: "Packaged food", icon: "barcode", tint: "bg-protein/10 text-protein" },
+  { href: "/log/photo", label: "AI meal scan", hint: "Snap a photo", icon: "camera", tint: "bg-fat/10 text-fat" },
+  { href: "/recipes", label: "Recipes", hint: "Build & find", icon: "book", tint: "bg-carbs/15 text-amber-700" },
+  { href: "/progress", label: "Progress", hint: "Goal & calendar", icon: "activity", tint: "bg-brand text-white" },
+  { href: "/compare", label: "Compare", hint: "Side by side", icon: "compare", tint: "bg-sky-100 text-sky-700" },
 ];
 
-export default function DashboardView({ email, profile }: { email: string; profile: ProfileData }) {
+const SOURCE_ICONS: Record<string, IconName> = {
+  search: "search",
+  barcode: "barcode",
+  recipe: "book",
+  photo_scan: "camera",
+};
+
+function greeting(): string {
+  const h = new Date().getHours();
+  if (h < 12) return "Good morning";
+  if (h < 18) return "Good afternoon";
+  return "Good evening";
+}
+
+export default function DashboardView({ email, profile, goal }: { email: string; profile: ProfileData; goal: GoalSettings }) {
   const router = useRouter();
   const supabase = createClient();
   const [tab, setTab] = useState<Tab>("today");
   const [signingOut, setSigningOut] = useState(false);
   const [entries, setEntries] = useState<LogEntry[]>([]);
   const [loadingLog, setLoadingLog] = useState(true);
-=======
-export default function DashboardView({ profile }: { profile: ProfileData }) {
-  const [tab, setTab] = useState<Tab>("profile");
->>>>>>> c63983da0c058de1c0eb418df1f3c576dfab5b4d
+  const [hello, setHello] = useState("Welcome back");
 
   const isMetric = profile.unitSystem === UnitSystem.Metric;
   const bmi = useMemo(() => getBmi(profile), [profile]);
   const ideal = useMemo(() => getIdealWeight(profile), [profile]);
+  const [today, setToday] = useState<string | null>(null);
+  const plan = useMemo(() => (today ? buildPlan(profile, goal, today) : null), [profile, goal, today]);
+  const todayTarget = plan && today ? targetFor(plan, today) : null;
 
   const displayWeight = isMetric ? profile.weightKg : kgToLbs(profile.weightKg);
   const displayHeight = isMetric ? profile.heightM : metersToInches(profile.heightM);
+  const weightUnit = isMetric ? "kg" : "lbs";
+  const idealDisplay = isMetric ? ideal.idealWeightKg : ideal.idealWeightLbs;
+  const diffFromIdeal = displayWeight - idealDisplay;
 
-<<<<<<< HEAD
   useEffect(() => {
+    // Set on the client so the server-rendered HTML doesn't disagree about the hour.
+    setHello(greeting());
+    setToday(todayKey());
     fetch("/api/logs")
       .then((r) => r.json())
       .then((data) => setEntries(data.entries ?? []))
@@ -114,51 +131,53 @@ export default function DashboardView({ profile }: { profile: ProfileData }) {
     router.refresh();
   }
 
+  const initials = (email.split("@")[0] || "?").slice(0, 2).toUpperCase();
+  const gaugePos = Math.min(100, Math.max(0, ((bmi.bmi - GAUGE_MIN) / (GAUGE_MAX - GAUGE_MIN)) * 100));
+
   return (
-    <div className="min-h-screen px-6 py-10">
-      <div className="max-w-2xl mx-auto">
-        <header className="flex items-center justify-between pb-6 border-b border-line">
-          <div>
-            <p className="font-display text-xl tracking-tight text-ink">Fitness Log</p>
-            <p className="text-sm text-ink/50">{email}</p>
+    <div className="page">
+      <div className="page-wide">
+        {/* Header */}
+        <header className="flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-light to-brand text-sm font-bold text-white shadow-brand">
+              {initials}
+            </span>
+            <div>
+              <p className="text-sm text-ink/60">{hello}</p>
+              <p className="max-w-[14rem] truncate font-display text-lg font-bold text-ink sm:max-w-none">{email}</p>
+            </div>
           </div>
-          <button
-            onClick={handleSignOut}
-            disabled={signingOut}
-            className="text-sm text-ink/60 hover:text-clay transition-colors"
-          >
-            {signingOut ? "Signing out…" : "Sign out"}
+          <button onClick={handleSignOut} disabled={signingOut} className="btn-secondary px-3 py-2">
+            <Icon name="logout" className="h-4 w-4" />
+            <span className="hidden sm:inline">{signingOut ? "Signing out…" : "Sign out"}</span>
           </button>
         </header>
 
-        <div className="flex flex-wrap gap-2 mt-6">
+        {/* Quick actions */}
+        <div className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-3">
           {QUICK_ACTIONS.map((a) => (
             <Link
               key={a.href}
               href={a.href}
-              className="border border-line px-3.5 py-2 text-sm hover:border-glaucous hover:text-glaucousDark transition-colors"
+              className="card group flex flex-col gap-3 p-4 transition hover:-translate-y-0.5 hover:border-brand/30 hover:shadow-lift"
             >
-              {a.label}
+              <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${a.tint}`}>
+                <Icon name={a.icon} />
+              </span>
+              <span>
+                <span className="block text-sm font-semibold text-ink">{a.label}</span>
+                <span className="block text-xs text-ink/60">{a.hint}</span>
+              </span>
             </Link>
           ))}
         </div>
 
-        <nav className="flex gap-1 mt-6 border-b border-line">
+        {/* Tabs */}
+        <nav className="segmented mt-7" aria-label="Dashboard sections">
           {(
             [
               ["today", "Today"],
-=======
-  return (
-    <div className="min-h-screen px-6 py-10">
-      <div className="max-w-2xl mx-auto">
-        <header className="pb-6 border-b border-line">
-          <p className="font-display text-xl tracking-tight text-ink">Fitness Log</p>
-        </header>
-
-        <nav className="flex gap-1 mt-6 border-b border-line">
-          {(
-            [
->>>>>>> c63983da0c058de1c0eb418df1f3c576dfab5b4d
               ["profile", "Profile"],
               ["bmi", "BMI"],
               ["ideal", "Ideal weight"],
@@ -167,77 +186,137 @@ export default function DashboardView({ profile }: { profile: ProfileData }) {
             <button
               key={key}
               onClick={() => setTab(key)}
-              className={`px-4 py-2.5 text-sm -mb-px border-b-2 transition-colors ${
-<<<<<<< HEAD
-                tab === key ? "border-glaucous text-ink font-medium" : "border-transparent text-ink/50 hover:text-ink"
-=======
-                tab === key
-                  ? "border-glaucous text-ink font-medium"
-                  : "border-transparent text-ink/50 hover:text-ink"
->>>>>>> c63983da0c058de1c0eb418df1f3c576dfab5b4d
-              }`}
+              aria-pressed={tab === key}
+              className={`segment ${tab === key ? "segment-active" : ""}`}
             >
               {label}
             </button>
           ))}
         </nav>
 
-        <div className="py-10">
-<<<<<<< HEAD
+        <div key={tab} className="mt-5 animate-fade-up">
           {tab === "today" && (
-            <div>
-              <h2 className="font-display text-lg mb-6">Today&apos;s log</h2>
-              {loadingLog ? (
-                <p className="text-sm text-ink/50">Loading…</p>
-              ) : (
-                <>
-                  <div className="grid grid-cols-4 gap-3 text-center mb-8">
-                    <Stat label="Calories" value={Math.round(todayTotals.calories).toString()} />
-                    <Stat label="Protein" value={`${todayTotals.proteinG.toFixed(0)}g`} />
-                    <Stat label="Carbs" value={`${todayTotals.carbsG.toFixed(0)}g`} />
-                    <Stat label="Fat" value={`${todayTotals.fatG.toFixed(0)}g`} />
+            <div className="space-y-5">
+              <section className="card p-6">
+                <div className="mb-5 flex items-center justify-between">
+                  <h2 className="text-lg font-bold">Today&apos;s intake</h2>
+                  <span className="text-sm text-ink/60">
+                    {new Date().toLocaleDateString([], { weekday: "long", month: "short", day: "numeric" })}
+                  </span>
+                </div>
+                {!loadingLog && todayTarget != null && (
+                  <Link href="/progress" className="group mb-6 block rounded-xl bg-canvas px-4 py-3 transition hover:bg-brand-soft">
+                    <div className="flex items-center justify-between gap-3 text-sm">
+                      <span className="text-ink/70">
+                        <b className="readout text-ink">{Math.round(todayTotals.calories).toLocaleString()}</b> of{" "}
+                        <b className="readout text-ink">{todayTarget.toLocaleString()}</b> kcal target
+                      </span>
+                      <span className="flex items-center gap-1.5 font-semibold text-ink">
+                        <StatusShape status={todayTotals.calories > todayTarget ? "over" : "within"} />
+                        {todayTotals.calories > todayTarget
+                          ? `${Math.round(todayTotals.calories - todayTarget).toLocaleString()} over`
+                          : `${Math.round(todayTarget - todayTotals.calories).toLocaleString()} left`}
+                        <Icon name="chevronRight" className="h-4 w-4 text-ink/40 transition group-hover:translate-x-0.5" />
+                      </span>
+                    </div>
+                    <div className="mt-2 h-2 rounded-full bg-white">
+                      <div
+                        className={`h-2 rounded-full transition-all duration-700 ${todayTotals.calories > todayTarget ? "bg-danger" : "bg-brand"}`}
+                        style={{ width: `${Math.min(100, (todayTotals.calories / todayTarget) * 100)}%` }}
+                      />
+                    </div>
+                  </Link>
+                )}
+                {!loadingLog && today && todayTarget == null && (
+                  <Link href="/progress" className="mb-6 flex items-center justify-between rounded-xl border border-dashed border-brand/40 px-4 py-3 text-sm font-medium text-brand hover:bg-brand-soft">
+                    Set a weight goal to get a daily calorie target
+                    <Icon name="arrowRight" className="h-4 w-4" />
+                  </Link>
+                )}
+                {loadingLog ? (
+                  <div className="flex animate-pulse items-center gap-8">
+                    <div className="h-[168px] w-[168px] rounded-full bg-canvas" />
+                    <div className="flex-1 space-y-4">
+                      <div className="h-4 rounded bg-canvas" />
+                      <div className="h-4 rounded bg-canvas" />
+                      <div className="h-4 rounded bg-canvas" />
+                    </div>
                   </div>
-                  {todayEntries.length === 0 ? (
-                    <p className="text-sm text-ink/50">
-                      Nothing logged yet today. Use one of the actions above to add something.
-                    </p>
-                  ) : (
-                    <ul className="divide-y divide-line border-t border-b border-line">
-                      {todayEntries.map((e) => (
-                        <li key={e.id} className="py-3 flex items-center justify-between text-sm">
-                          <div>
-                            <p className="text-ink">{e.description}</p>
-                            <p className="text-xs text-ink/40">
-                              {new Date(e.logged_at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}
-                              {e.grams ? ` · ${e.grams}g` : ""} · {sourceLabel(e.source)}
-                            </p>
-                          </div>
-                          <span className="readout text-ink/70">{Math.round(e.calories)} kcal</span>
-                        </li>
-                      ))}
-                    </ul>
+                ) : (
+                  <div className="flex flex-col items-center gap-8 sm:flex-row">
+                    <MacroRing
+                      calories={todayTotals.calories}
+                      proteinG={todayTotals.proteinG}
+                      carbsG={todayTotals.carbsG}
+                      fatG={todayTotals.fatG}
+                    />
+                    <div className="w-full">
+                      <MacroBars proteinG={todayTotals.proteinG} carbsG={todayTotals.carbsG} fatG={todayTotals.fatG} />
+                      <p className="mt-4 text-xs text-ink/60">Percentages show each macro&apos;s share of today&apos;s calories.</p>
+                    </div>
+                  </div>
+                )}
+              </section>
+
+              <section>
+                <div className="mb-3 flex items-center justify-between">
+                  <h2 className="text-lg font-bold">Logged meals</h2>
+                  {!loadingLog && todayEntries.length > 0 && (
+                    <span className="rounded-full bg-brand-soft px-2.5 py-0.5 text-xs font-semibold text-brand">
+                      {todayEntries.length} {todayEntries.length === 1 ? "item" : "items"}
+                    </span>
                   )}
-                </>
-              )}
+                </div>
+                {loadingLog ? null : todayEntries.length === 0 ? (
+                  <div className="card flex flex-col items-center px-6 py-10 text-center">
+                    <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-soft text-brand">
+                      <Icon name="utensils" className="h-6 w-6" />
+                    </span>
+                    <p className="mt-3 font-semibold text-ink">Nothing logged yet today</p>
+                    <p className="mt-1 max-w-xs text-sm text-ink/60">Search, scan or snap your first meal to start filling in your day.</p>
+                    <Link href="/log/search" className="btn-primary mt-5">
+                      <Icon name="plus" className="h-4 w-4" />
+                      Log food
+                    </Link>
+                  </div>
+                ) : (
+                  <ul className="list-card">
+                    {todayEntries.map((e) => (
+                      <li key={e.id} className="flex items-center gap-3 py-3.5">
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-canvas text-ink/70">
+                          <Icon name={SOURCE_ICONS[e.source] ?? "utensils"} className="h-[18px] w-[18px]" />
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-sm font-medium text-ink">{e.description}</p>
+                          <p className="text-xs text-ink/60">
+                            {new Date(e.logged_at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}
+                            {e.grams ? ` · ${e.grams}g` : ""} · {sourceLabel(e.source)}
+                          </p>
+                        </div>
+                        <span className="readout whitespace-nowrap text-sm font-bold text-ink">
+                          {Math.round(e.calories)} <span className="font-medium text-ink/60">kcal</span>
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
             </div>
           )}
 
-=======
->>>>>>> c63983da0c058de1c0eb418df1f3c576dfab5b4d
           {tab === "profile" && (
-            <div>
-              <h2 className="font-display text-lg mb-6">Your stats</h2>
-              <dl className="divide-y divide-line border-t border-b border-line">
-                <Row label="Sex" value={profile.sex === Sex.male ? "Male" : "Female"} />
-<<<<<<< HEAD
-                <Row label="Weight" value={`${displayWeight.toFixed(1)} ${isMetric ? "kg" : "lbs"}`} />
-=======
-                <Row
-                  label="Weight"
-                  value={`${displayWeight.toFixed(1)} ${isMetric ? "kg" : "lbs"}`}
-                />
->>>>>>> c63983da0c058de1c0eb418df1f3c576dfab5b4d
-                <Row
+            <section className="card p-6">
+              <div className="mb-5 flex items-center justify-between">
+                <h2 className="text-lg font-bold">Your stats</h2>
+                <a href="/survey" className="btn-secondary px-3 py-2">
+                  Update answers
+                </a>
+              </div>
+              <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <ProfileTile icon="user" label="Sex" value={profile.sex === Sex.male ? "Male" : "Female"} />
+                <ProfileTile icon="scale" label="Weight" value={`${displayWeight.toFixed(1)} ${weightUnit}`} />
+                <ProfileTile
+                  icon="ruler"
                   label="Height"
                   value={
                     isMetric
@@ -245,119 +324,94 @@ export default function DashboardView({ profile }: { profile: ProfileData }) {
                       : `${Math.floor(displayHeight / 12)} ft ${Math.round(displayHeight % 12)} in`
                   }
                 />
-                <Row label="Activity level" value={ACTIVITY_LABELS[profile.activityLevel]} />
-                <Row label="Meal logged most often" value={MEAL_LABELS[profile.mealType]} />
-                <Row label="Preferred exercise" value={EXERCISE_LABELS[profile.exerciseCategory]} />
-                <Row label="Unit system" value={isMetric ? "Metric" : "Imperial"} />
+                <ProfileTile icon="activity" label="Activity level" value={ACTIVITY_LABELS[profile.activityLevel]} />
+                <ProfileTile icon="utensils" label="Meal logged most often" value={MEAL_LABELS[profile.mealType]} />
+                <ProfileTile icon="dumbbell" label="Preferred exercise" value={EXERCISE_LABELS[profile.exerciseCategory]} />
+                <ProfileTile icon="globe" label="Unit system" value={isMetric ? "Metric" : "Imperial"} />
               </dl>
-<<<<<<< HEAD
-              <a href="/survey" className="inline-block mt-6 text-sm text-glaucous hover:text-glaucousDark underline underline-offset-2">
-=======
-              <a
-                href="/survey"
-                className="inline-block mt-6 text-sm text-glaucous hover:text-glaucousDark underline underline-offset-2"
-              >
->>>>>>> c63983da0c058de1c0eb418df1f3c576dfab5b4d
-                Update my answers
-              </a>
-            </div>
+            </section>
           )}
 
           {tab === "bmi" && (
-            <div>
-              <h2 className="font-display text-lg mb-1">Body mass index</h2>
-<<<<<<< HEAD
-              <p className="text-sm text-ink/60 mb-8">Calculated from the weight and height you entered.</p>
-=======
-              <p className="text-sm text-ink/60 mb-8">
-                Calculated from the weight and height you entered.
-              </p>
+            <section className="card p-6">
+              <h2 className="text-lg font-bold">Body mass index</h2>
+              <p className="mt-1 text-sm text-ink/60">Calculated from the weight and height you entered.</p>
 
->>>>>>> c63983da0c058de1c0eb418df1f3c576dfab5b4d
-              <div className="flex items-baseline gap-3">
-                <span className="readout text-6xl text-ink">{bmi.bmi.toFixed(1)}</span>
-                <span className="text-base text-glaucous font-medium">{bmi.category}</span>
+              <div className="mt-6 flex items-end gap-3">
+                <span className="readout text-6xl font-extrabold text-ink">{bmi.bmi.toFixed(1)}</span>
+                <span className="mb-2 rounded-full bg-brand-soft px-3 py-1 text-sm font-semibold text-brand">{bmi.category}</span>
               </div>
-<<<<<<< HEAD
-=======
 
->>>>>>> c63983da0c058de1c0eb418df1f3c576dfab5b4d
-              <div className="mt-8 border-t border-line pt-6 space-y-2">
+              <div className="relative mt-8">
+                <div className="flex h-3 overflow-hidden rounded-full">
+                  {BMI_SCALE.map((s) => (
+                    <div
+                      key={s.label}
+                      className={`${s.color} ${s.active(bmi.bmi) ? "" : "opacity-40"}`}
+                      style={{ width: `${((s.to - s.from) / (GAUGE_MAX - GAUGE_MIN)) * 100}%` }}
+                    />
+                  ))}
+                </div>
+                <div
+                  className="absolute -top-1.5 h-6 w-6 -translate-x-1/2 rounded-full border-4 border-white bg-ink shadow-lift transition-all duration-700"
+                  style={{ left: `${gaugePos}%` }}
+                  aria-hidden="true"
+                />
+              </div>
+
+              <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
                 {BMI_SCALE.map((row) => (
                   <div
                     key={row.label}
-                    className={`flex items-center justify-between py-2 px-3 text-sm ${
-                      row.active(bmi.bmi) ? "bg-glaucous/10 text-ink" : "text-ink/50"
+                    className={`rounded-xl border px-3 py-2.5 text-sm transition ${
+                      row.active(bmi.bmi) ? "border-brand/30 bg-brand-soft" : "border-line bg-white"
                     }`}
                   >
-                    <span>{row.label}</span>
-                    <span className="readout">{row.range}</span>
+                    <p className="flex items-center gap-1.5 font-semibold text-ink">
+                      <span className={`h-2 w-2 rounded-full ${row.color}`} />
+                      {row.label}
+                    </p>
+                    <p className="readout text-xs text-ink/60">{row.range}</p>
                   </div>
                 ))}
               </div>
-<<<<<<< HEAD
-              <p className="mt-6 text-xs text-ink/40 max-w-md">
+              <p className="mt-6 max-w-md text-xs text-ink/60">
                 BMI = weight ÷ height². It&apos;s a rough screening measure, not a diagnosis — it doesn&apos;t
-=======
-
-              <p className="mt-6 text-xs text-ink/40 max-w-md">
-                BMI = weight ÷ height². It's a rough screening measure, not a diagnosis — it doesn't
->>>>>>> c63983da0c058de1c0eb418df1f3c576dfab5b4d
                 account for muscle mass, bone density, or body composition.
               </p>
-            </div>
+            </section>
           )}
 
           {tab === "ideal" && (
-            <div>
-              <h2 className="font-display text-lg mb-1">Ideal weight</h2>
-              <p className="text-sm text-ink/60 mb-8">
-                The midpoint of the healthy BMI range (18.5–24.9) for your height.
-              </p>
-<<<<<<< HEAD
-=======
+            <section className="card p-6">
+              <h2 className="text-lg font-bold">Ideal weight</h2>
+              <p className="mt-1 text-sm text-ink/60">The midpoint of the healthy BMI range (18.5–24.9) for your height.</p>
 
->>>>>>> c63983da0c058de1c0eb418df1f3c576dfab5b4d
-              <div className="flex items-baseline gap-3">
-                <span className="readout text-6xl text-ink">
-                  {(isMetric ? ideal.idealWeightKg : ideal.idealWeightLbs).toFixed(1)}
-                </span>
-                <span className="text-base text-ink/60">{isMetric ? "kg" : "lbs"}</span>
+              <div className="mt-6 flex items-baseline gap-2">
+                <span className="readout text-6xl font-extrabold text-ink">{idealDisplay.toFixed(1)}</span>
+                <span className="text-lg font-medium text-ink/60">{weightUnit}</span>
               </div>
-<<<<<<< HEAD
-=======
 
->>>>>>> c63983da0c058de1c0eb418df1f3c576dfab5b4d
-              <div className="mt-8 border-t border-line pt-6 text-sm text-ink/70 space-y-1">
-                <div className="flex justify-between py-1.5">
-                  <span>Your current weight</span>
-                  <span className="readout">
-                    {displayWeight.toFixed(1)} {isMetric ? "kg" : "lbs"}
-                  </span>
+              <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="rounded-xl bg-canvas p-4">
+                  <p className="label-caps">Your current weight</p>
+                  <p className="readout mt-1 text-2xl font-bold text-ink">
+                    {displayWeight.toFixed(1)} <span className="text-base font-medium text-ink/60">{weightUnit}</span>
+                  </p>
                 </div>
-                <div className="flex justify-between py-1.5">
-                  <span>Difference from ideal</span>
-                  <span className="readout">
-                    {(
-                      (isMetric ? profile.weightKg : displayWeight) -
-                      (isMetric ? ideal.idealWeightKg : ideal.idealWeightLbs)
-                    ).toFixed(1)}{" "}
-                    {isMetric ? "kg" : "lbs"}
-                  </span>
+                <div className="rounded-xl bg-canvas p-4">
+                  <p className="label-caps">Difference from ideal</p>
+                  <p className="readout mt-1 text-2xl font-bold text-ink">
+                    {diffFromIdeal > 0 ? "+" : ""}
+                    {diffFromIdeal.toFixed(1)} <span className="text-base font-medium text-ink/60">{weightUnit}</span>
+                  </p>
                 </div>
               </div>
-<<<<<<< HEAD
-              <p className="mt-6 text-xs text-ink/40 max-w-md">
+              <p className="mt-6 max-w-md text-xs text-ink/60">
                 This is a general estimate based on height alone. It doesn&apos;t account for frame size,
                 muscle mass, age, or individual health history.
-=======
-
-              <p className="mt-6 text-xs text-ink/40 max-w-md">
-                This is a general estimate based on height alone. It doesn&apos;t account for frame
-                size, muscle mass, age, or individual health history.
->>>>>>> c63983da0c058de1c0eb418df1f3c576dfab5b4d
               </p>
-            </div>
+            </section>
           )}
         </div>
       </div>
@@ -365,7 +419,6 @@ export default function DashboardView({ profile }: { profile: ProfileData }) {
   );
 }
 
-<<<<<<< HEAD
 function sourceLabel(source: string): string {
   switch (source) {
     case "search":
@@ -381,22 +434,16 @@ function sourceLabel(source: string): string {
   }
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
+function ProfileTile({ icon, label, value }: { icon: IconName; label: string; value: string }) {
   return (
-    <div>
-      <p className="readout text-lg text-ink">{value}</p>
-      <p className="text-[11px] text-ink/50 uppercase tracking-wide">{label}</p>
-    </div>
-  );
-}
-
-=======
->>>>>>> c63983da0c058de1c0eb418df1f3c576dfab5b4d
-function Row({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex items-center justify-between py-3">
-      <dt className="text-sm text-ink/60">{label}</dt>
-      <dd className="text-sm text-ink font-medium">{value}</dd>
+    <div className="flex items-center gap-3 rounded-xl bg-canvas p-3.5">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-brand shadow-sm">
+        <Icon name={icon} className="h-[18px] w-[18px]" />
+      </span>
+      <div>
+        <dt className="text-xs text-ink/60">{label}</dt>
+        <dd className="text-sm font-semibold text-ink">{value}</dd>
+      </div>
     </div>
   );
 }

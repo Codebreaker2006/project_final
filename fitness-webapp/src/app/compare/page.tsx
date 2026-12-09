@@ -79,32 +79,32 @@ export default function ComparePage() {
   }
 
   return (
-    <div className="min-h-screen px-6 py-10">
-      <div className="max-w-2xl mx-auto">
-        <Link href="/dashboard" className="text-sm text-ink/50 hover:text-ink">
+    <div className="page">
+      <div className="page-wide">
+        <Link href="/dashboard" className="back-link">
           ← Dashboard
         </Link>
-        <h1 className="font-display text-xl mt-3 mb-1">Compare products</h1>
-        <p className="text-sm text-ink/60 mb-6">
+        <h1 className="page-title">Compare products</h1>
+        <p className="page-subtitle">
           Add up to {MAX_ITEMS} products before you buy. All figures are per 100g, so the comparison is
           fair regardless of package size.
         </p>
 
         {items.length > 0 && (
-          <div className="overflow-x-auto mb-8 border border-line">
+          <div className="card mb-8 overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-line bg-chalk">
+                <tr className="border-b border-line bg-canvas">
                   <th className="text-left px-3 py-2 font-medium text-ink/60">Per 100g</th>
                   {items.map((item, idx) => (
                     <th key={idx} className="text-left px-3 py-2">
                       <div className="flex items-start justify-between gap-2">
                         <span className="font-medium text-ink">{item.description}</span>
-                        <button onClick={() => removeItem(idx)} className="text-ink/40 hover:text-clay text-xs">
+                        <button onClick={() => removeItem(idx)} className="text-ink/60 hover:text-danger text-xs">
                           ✕
                         </button>
                       </div>
-                      {item.brand && <span className="text-xs text-ink/50">{item.brand}</span>}
+                      {item.brand && <span className="text-xs text-ink/60">{item.brand}</span>}
                     </th>
                   ))}
                 </tr>
@@ -126,18 +126,18 @@ export default function ComparePage() {
         )}
 
         {items.length < MAX_ITEMS && (
-          <div className="border border-line bg-chalk p-4">
+          <div className="card p-5">
             {!mode && (
               <div className="flex gap-2">
                 <button
                   onClick={() => setMode("search")}
-                  className="bg-glaucous text-chalk px-4 py-2 text-sm font-medium hover:bg-glaucousDark transition-colors"
+                  className="btn-primary"
                 >
                   Search by name
                 </button>
                 <button
                   onClick={() => setMode("scan")}
-                  className="border border-line px-4 py-2 text-sm font-medium hover:border-glaucous transition-colors"
+                  className="btn-secondary"
                 >
                   Scan a barcode
                 </button>
@@ -152,12 +152,12 @@ export default function ComparePage() {
                     onChange={(e) => setQuery(e.target.value)}
                     placeholder="e.g. greek yogurt"
                     autoFocus
-                    className="flex-1 bg-paper border border-line px-3 py-2 text-ink placeholder:text-ink/30 focus:outline-none focus:ring-2 focus:ring-glaucous/50 focus:border-glaucous"
+                    className="flex-1 input"
                   />
                   <button
                     type="submit"
                     disabled={loading}
-                    className="bg-glaucous text-chalk px-4 py-2 text-sm font-medium hover:bg-glaucousDark transition-colors disabled:opacity-60"
+                    className="btn-primary"
                   >
                     {loading ? "…" : "Search"}
                   </button>
@@ -167,14 +167,14 @@ export default function ComparePage() {
                     <li key={food.sourceId}>
                       <button
                         onClick={() => addItem(food)}
-                        className="w-full text-left py-2 hover:bg-paper transition-colors px-2 -mx-2 text-sm"
+                        className="w-full text-left py-2 hover:bg-canvas transition-colors -mx-4 px-4 text-sm"
                       >
-                        {food.description} {food.brand && <span className="text-ink/50">— {food.brand}</span>}
+                        {food.description} {food.brand && <span className="text-ink/60">— {food.brand}</span>}
                       </button>
                     </li>
                   ))}
                 </ul>
-                <button onClick={() => setMode(null)} className="mt-2 text-xs text-ink/50 hover:text-ink">
+                <button onClick={() => setMode(null)} className="mt-2 text-xs text-ink/60 hover:text-ink">
                   Cancel
                 </button>
               </div>
@@ -183,13 +183,13 @@ export default function ComparePage() {
             {mode === "scan" && (
               <div>
                 <BarcodeScanner onDetected={handleScanned} />
-                <button onClick={() => setMode(null)} className="mt-2 text-xs text-ink/50 hover:text-ink">
+                <button onClick={() => setMode(null)} className="mt-2 text-xs text-ink/60 hover:text-ink">
                   Cancel
                 </button>
               </div>
             )}
 
-            {error && <p className="mt-3 text-sm text-clay">{error}</p>}
+            {error && <p className="alert-error mt-3">{error}</p>}
           </div>
         )}
       </div>

@@ -1,6 +1,5 @@
 {
   "name": "fitness-webapp",
-<<<<<<< HEAD
   "version": "2.0.0",
   "private": true,
   "scripts": {
@@ -13,19 +12,6 @@
     "@supabase/supabase-js": "^2.45.4",
     "@zxing/browser": "^0.1.5",
     "@zxing/library": "^0.21.3",
-=======
-  "version": "1.0.0",
-  "private": true,
-  "scripts": {
-    "dev": "next dev",
-    "build": "prisma generate && next build",
-    "start": "next start",
-    "postinstall": "prisma generate",
-    "db:push": "prisma db push"
-  },
-  "dependencies": {
-    "@prisma/client": "^5.20.0",
->>>>>>> c63983da0c058de1c0eb418df1f3c576dfab5b4d
     "next": "14.2.35",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
@@ -36,10 +22,6 @@
     "@types/react-dom": "^18.3.1",
     "autoprefixer": "^10.4.20",
     "postcss": "^8.4.47",
-<<<<<<< HEAD
-=======
-    "prisma": "^5.20.0",
->>>>>>> c63983da0c058de1c0eb418df1f3c576dfab5b4d
     "tailwindcss": "^3.4.13",
     "typescript": "^5.6.3"
   }

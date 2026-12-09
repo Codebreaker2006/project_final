@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
+import { Stat } from "@/components/ui";
 import { sumMacros, roundMacros } from "@/lib/nutrition/types";
 
 interface IngredientRow {
@@ -41,8 +42,8 @@ export default function RecipeDetailPage() {
       });
   }, [params.id]);
 
-  if (error) return <div className="px-6 py-10 max-w-xl mx-auto text-sm text-clay">{error}</div>;
-  if (!recipe) return <div className="px-6 py-10 max-w-xl mx-auto text-sm text-ink/50">Loading…</div>;
+  if (error) return <div className="page"><div className="page-inner"><p className="alert-error">{error}</p></div></div>;
+  if (!recipe) return <div className="page"><div className="page-inner text-sm text-ink/60">Loading…</div></div>;
 
   const totals = sumMacros(
     recipe.recipe_ingredients.map((i) => ({
@@ -91,17 +92,17 @@ export default function RecipeDetailPage() {
   }
 
   return (
-    <div className="min-h-screen px-6 py-10">
-      <div className="max-w-xl mx-auto">
-        <Link href="/recipes" className="text-sm text-ink/50 hover:text-ink">
+    <div className="page">
+      <div className="page-inner">
+        <Link href="/recipes" className="back-link">
           ← Recipes
         </Link>
-        <h1 className="font-display text-xl mt-3 mb-1">{recipe.name}</h1>
-        <p className="text-sm text-ink/60 mb-6">{recipe.servings} servings</p>
+        <h1 className="page-title">{recipe.name}</h1>
+        <p className="page-subtitle">{recipe.servings} servings</p>
 
-        <div className="border border-line bg-chalk p-4 mb-6">
-          <p className="text-xs text-ink/50 uppercase tracking-wide mb-2">Per serving</p>
-          <div className="grid grid-cols-4 gap-3 text-center mb-4">
+        <div className="card p-5 mb-6">
+          <p className="label-caps mb-2">Per serving</p>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
             <Stat label="Calories" value={perServing.calories.toString()} />
             <Stat label="Protein" value={`${perServing.proteinG}g`} />
             <Stat label="Carbs" value={`${perServing.carbsG}g`} />
@@ -110,14 +111,14 @@ export default function RecipeDetailPage() {
           <button
             onClick={logServing}
             disabled={logging || logged}
-            className="bg-glaucous text-chalk px-4 py-2 text-sm font-medium hover:bg-glaucousDark transition-colors disabled:opacity-60"
+            className="btn-primary"
           >
             {logged ? "Logged ✓" : logging ? "Logging…" : "Log 1 serving"}
           </button>
         </div>
 
-        <p className="text-xs text-ink/50 uppercase tracking-wide mb-2">Ingredients</p>
-        <ul className="divide-y divide-line border-t border-b border-line">
+        <p className="label-caps mb-2">Ingredients</p>
+        <ul className="list-card">
           {recipe.recipe_ingredients.map((ing) => (
             <li key={ing.id} className="py-2 flex items-center justify-between text-sm">
               <span className="text-ink">{ing.description}</span>
@@ -126,15 +127,6 @@ export default function RecipeDetailPage() {
           ))}
         </ul>
       </div>
-    </div>
-  );
-}
-
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <div>
-      <p className="readout text-lg text-ink">{value}</p>
-      <p className="text-[11px] text-ink/50 uppercase tracking-wide">{label}</p>
     </div>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { Stat } from "@/components/ui";
 import { NormalizedFood, scaleMacros, scaleNutrients, roundMacros } from "@/lib/nutrition/types";
 
 /**
@@ -68,29 +69,42 @@ export default function LogFoodPanel({
   }
 
   return (
-    <div className="border border-line bg-chalk p-4">
+    <div className="card p-5">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="font-medium text-ink">{food.description}</p>
-          {food.brand && <p className="text-xs text-ink/50">{food.brand}</p>}
+          <p className="text-lg font-bold leading-snug text-ink">{food.description}</p>
+          {food.brand && <p className="text-xs text-ink/60">{food.brand}</p>}
         </div>
-        <span className="text-xs text-ink/40 uppercase tracking-wide">{food.source}</span>
+        <span className="shrink-0 rounded-full bg-canvas px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-ink/60">{food.source}</span>
       </div>
 
-      <div className="mt-4 flex items-center gap-2">
-        <label className="text-sm text-ink/70">Weight</label>
+      <div className="mt-5 flex flex-wrap items-center gap-2">
+        <label htmlFor="grams" className="text-sm font-medium text-ink">Weight</label>
         <input
+          id="grams"
           type="number"
           min="0"
           step="1"
           value={grams}
           onChange={(e) => setGrams(e.target.value)}
-          className="w-24 bg-paper border border-line px-2 py-1.5 text-ink focus:outline-none focus:ring-2 focus:ring-glaucous/50 focus:border-glaucous"
+          className="input w-24 py-2 text-center"
         />
         <span className="text-sm text-ink/60">grams</span>
+        <div className="flex gap-1.5 sm:ml-auto">
+          {[50, 100, 150, 200].map((g) => (
+            <button
+              key={g}
+              type="button"
+              onClick={() => setGrams(String(g))}
+              className={`chip px-3 py-1 text-xs ${gramsNum === g ? "chip-active" : ""}`}
+            >
+              {g}g
+            </button>
+          ))}
+        </div>
       </div>
 
-      <div className="mt-4 grid grid-cols-4 gap-3 text-center">
+      <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-2">
         <Stat label="Calories" value={macros.calories.toString()} />
         <Stat label="Protein" value={`${macros.proteinG}g`} />
         <Stat label="Carbs" value={`${macros.carbsG}g`} />
@@ -99,13 +113,13 @@ export default function LogFoodPanel({
 
       <button
         onClick={() => setShowAllNutrients((v) => !v)}
-        className="mt-3 text-xs text-glaucous hover:text-glaucousDark underline underline-offset-2"
+        className="mt-4 text-sm link"
       >
         {showAllNutrients ? "Hide full nutrient panel" : "Show full nutrient panel"}
       </button>
 
       {showAllNutrients && (
-        <dl className="mt-3 divide-y divide-line border-t border-b border-line text-sm">
+        <dl className="mt-3 list-card text-sm">
           <Row label="Fiber" value={`${macros.fiberG} g`} />
           <Row label="Sugar" value={`${macros.sugarG} g`} />
           <Row label="Sodium" value={`${macros.sodiumMg} mg`} />
@@ -115,12 +129,12 @@ export default function LogFoodPanel({
         </dl>
       )}
 
-      {error && <p className="mt-3 text-sm text-clay">{error}</p>}
+      {error && <p className="mt-3 alert-error">{error}</p>}
 
       <button
         onClick={handleLog}
         disabled={logging || logged}
-        className="mt-4 bg-glaucous text-chalk px-4 py-2 text-sm font-medium hover:bg-glaucousDark transition-colors disabled:opacity-60"
+        className="btn-primary mt-5 w-full py-3"
       >
         {logged ? "Logged ✓" : logging ? "Logging…" : "Log this"}
       </button>
@@ -128,18 +142,9 @@ export default function LogFoodPanel({
   );
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <div>
-      <p className="readout text-lg text-ink">{value}</p>
-      <p className="text-[11px] text-ink/50 uppercase tracking-wide">{label}</p>
-    </div>
-  );
-}
-
 function Row({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex items-center justify-between py-1.5">
+    <div className="flex items-center justify-between py-2">
       <dt className="text-ink/60">{label}</dt>
       <dd className="readout text-ink">{value}</dd>
     </div>

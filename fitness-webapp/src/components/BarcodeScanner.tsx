@@ -71,13 +71,13 @@ export default function BarcodeScanner({ onDetected }: { onDetected: (code: stri
   }, []);
 
   if (error) {
-    return <p className="text-sm text-clay">{error}</p>;
+    return <p className="alert-error">{error}</p>;
   }
 
   return (
     <div>
-      <video ref={videoRef} className="w-full max-w-sm border border-line bg-black" muted playsInline />
-      {scanning && <p className="mt-2 text-xs text-ink/50">Point the camera at a barcode.</p>}
+      <video ref={videoRef} className="w-full max-w-sm overflow-hidden rounded-2xl bg-ink shadow-card ring-4 ring-brand/15" muted playsInline />
+      {scanning && <p className="mt-2 text-xs text-ink/60">Point the camera at a barcode.</p>}
     </div>
   );
 }

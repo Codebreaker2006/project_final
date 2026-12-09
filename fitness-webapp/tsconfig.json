@@ -1,10 +1,5 @@
 {
   "compilerOptions": {
-<<<<<<< HEAD
-=======
-  
-   // "noImplicitAny": false,
->>>>>>> c63983da0c058de1c0eb418df1f3c576dfab5b4d
     "target": "ES2020",
     "lib": ["dom", "dom.iterable", "esnext"],
     "allowJs": false,

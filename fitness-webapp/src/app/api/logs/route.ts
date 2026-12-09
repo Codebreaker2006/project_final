@@ -2,8 +2,16 @@ import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
 const VALID_SOURCES = ["search", "barcode", "recipe", "photo_scan"];
+const MAX_ROWS = 10_000;
+const PAGE_SIZE = 1000;
 
-export async function GET() {
+function parseDate(value: string | null): Date | null {
+  if (!value) return null;
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
+export async function GET(req: NextRequest) {
   try {
     const supabase = createClient();
     const {
@@ -11,15 +19,28 @@ export async function GET() {
     } = await supabase.auth.getUser();
     if (!user) return NextResponse.json({ error: "Not signed in." }, { status: 401 });
 
-    const twoDaysAgo = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString();
-    const { data: entries, error } = await supabase
-      .from("meal_log_entries")
-      .select("*")
-      .eq("user_id", user.id)
-      .gte("logged_at", twoDaysAgo)
-      .order("logged_at", { ascending: false });
+    // Optional ?from=&to= (ISO timestamps) for history; defaults to the last
+    // two days, which is all the dashboard's "today" view needs.
+    const params = req.nextUrl.searchParams;
+    const from = parseDate(params.get("from")) ?? new Date(Date.now() - 2 * 24 * 60 * 60 * 1000);
+    const to = parseDate(params.get("to"));
 
-    if (error) throw error;
+    // Supabase caps each response (1,000 rows by default), so page through.
+    const entries: unknown[] = [];
+    for (let offset = 0; offset < MAX_ROWS; offset += PAGE_SIZE) {
+      let query = supabase
+        .from("meal_log_entries")
+        .select("id, logged_at, source, description, grams, calories, protein_g, carbs_g, fat_g, fiber_g, sugar_g, sodium_mg")
+        .eq("user_id", user.id)
+        .gte("logged_at", from.toISOString())
+        .order("logged_at", { ascending: false })
+        .range(offset, offset + PAGE_SIZE - 1);
+      if (to) query = query.lt("logged_at", to.toISOString());
+      const { data, error } = await query;
+      if (error) throw error;
+      entries.push(...(data ?? []));
+      if (!data || data.length < PAGE_SIZE) break;
+    }
     return NextResponse.json({ entries });
   } catch (err) {
     console.error("GET /api/logs failed:", err);

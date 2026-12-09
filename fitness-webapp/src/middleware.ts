@@ -1,7 +1,7 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextRequest, NextResponse } from "next/server";
 
-const PROTECTED_PREFIXES = ["/dashboard", "/survey", "/log", "/recipes", "/compare"];
+const PROTECTED_PREFIXES = ["/dashboard", "/survey", "/log", "/recipes", "/compare", "/progress"];
 
 // Refreshes the Supabase session cookie on every request (this is what
 // makes login "seamless" — a session near expiry gets silently renewed

@@ -2,20 +2,6 @@
 
 `fitness.h` and `fitness.cpp` here are your original files with one minimal
 addition: `User::serialize()` / `User::deserialize()`, so a `User`'s state
-<<<<<<< HEAD
-can be turned into a single comma-separated string and back. Everything
-else is untouched (verified it still compiles with `g++ -std=c++17`).
-
-## Why the webapp doesn't run this file directly
-
-Vercel's servers (and Supabase's) run JavaScript/TypeScript and SQL, not
-C++. `src/lib/fitness.ts` is a line-for-line port of the enums and the
-three calculator classes (`BMIcalculatorMetric`, `BMIcalculatorImperial`,
-`IdealWeightCalculator`). If you change a formula here, change it there too.
-
-The `serialize()`/`deserialize()` pair maps onto the `profiles` table in
-`supabase/schema.sql` — same seven enum-backed fields plus weight and height.
-=======
 can be turned into a single comma-separated string and back — enough to
 save it somewhere (a file, a database row) instead of only living in
 memory for one run of the program. Everything else is untouched.
@@ -43,4 +29,3 @@ realistic options are:
 The `serialize()`/`deserialize()` pair maps directly onto the webapp's
 `Profile` database table (see `prisma/schema.prisma`) — same seven
 enum-backed fields plus weight and height.
->>>>>>> c63983da0c058de1c0eb418df1f3c576dfab5b4d

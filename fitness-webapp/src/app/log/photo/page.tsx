@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import Link from "next/link";
+import { Icon, Stat } from "@/components/ui";
 import { Macros } from "@/lib/nutrition/types";
 
 interface ScannedItem {
@@ -93,13 +94,13 @@ export default function PhotoScanPage() {
   }
 
   return (
-    <div className="min-h-screen px-6 py-10">
-      <div className="max-w-xl mx-auto">
-        <Link href="/dashboard" className="text-sm text-ink/50 hover:text-ink">
+    <div className="page">
+      <div className="page-inner">
+        <Link href="/dashboard" className="back-link">
           ← Dashboard
         </Link>
-        <h1 className="font-display text-xl mt-3 mb-1">AI meal scan</h1>
-        <p className="text-sm text-ink/60 mb-6">
+        <h1 className="page-title">AI meal scan</h1>
+        <p className="page-subtitle">
           Take or upload a photo of your meal. Claude identifies what&apos;s on the plate and estimates
           portions; nutrition numbers come from USDA FoodData Central. Treat this as an estimate, not a
           precise measurement — weighing ingredients (Search &amp; weigh) is more accurate.
@@ -117,40 +118,44 @@ export default function PhotoScanPage() {
         {!preview ? (
           <button
             onClick={() => inputRef.current?.click()}
-            className="w-full border-2 border-dashed border-line py-12 text-center text-sm text-ink/50 hover:border-glaucous hover:text-ink transition-colors"
+            className="group flex w-full flex-col items-center gap-3 rounded-2xl border-2 border-dashed border-brand/30 bg-white/70 py-14 text-center transition hover:border-brand hover:bg-brand-soft"
           >
-            Take or choose a photo
+            <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-light to-brand text-white shadow-brand transition group-hover:scale-105">
+              <Icon name="camera" className="h-7 w-7" />
+            </span>
+            <span className="font-semibold text-ink">Take or choose a photo</span>
+            <span className="text-sm text-ink/60">JPG or PNG from your camera or gallery</span>
           </button>
         ) : (
           <div>
-            <img src={preview} alt="Meal" className="w-full max-h-72 object-cover border border-line mb-4" />
-            <button onClick={() => inputRef.current?.click()} className="text-sm text-glaucous hover:text-glaucousDark mb-4">
+            <img src={preview} alt="Meal" className="mb-4 max-h-72 w-full rounded-2xl object-cover shadow-card" />
+            <button onClick={() => inputRef.current?.click()} className="text-sm link mb-4">
               Choose a different photo
             </button>
           </div>
         )}
 
-        {scanning && <p className="text-sm text-ink/60 mt-2">Scanning photo…</p>}
-        {error && <p className="text-sm text-clay mt-2">{error}</p>}
+        {scanning && <p className="mt-3 flex items-center gap-2 text-sm font-medium text-brand"><span className="h-4 w-4 animate-spin rounded-full border-2 border-brand/30 border-t-brand" />Scanning photo…</p>}
+        {error && <p className="alert-error mt-3">{error}</p>}
         {note && <p className="text-sm text-ink/60 mt-2">{note}</p>}
 
         {items && items.length > 0 && totals && (
-          <div className="mt-6 border border-line bg-chalk p-4">
-            <p className="text-xs text-ink/50 uppercase tracking-wide mb-2">Identified items</p>
-            <ul className="mb-4 divide-y divide-line border-t border-b border-line text-sm">
+          <div className="mt-6 card p-5">
+            <p className="label-caps mb-2">Identified items</p>
+            <ul className="mb-4 list-card text-sm">
               {items.map((item, i) => (
                 <li key={i} className="py-2 flex items-center justify-between">
                   <div>
                     <p className="text-ink">{item.matchedDescription ?? item.food}</p>
-                    {!item.matchedDescription && <p className="text-xs text-clay">No database match — excluded from totals</p>}
+                    {!item.matchedDescription && <p className="text-xs text-danger">No database match — excluded from totals</p>}
                   </div>
                   <span className="readout text-ink/60">~{Math.round(item.estimatedGrams)}g</span>
                 </li>
               ))}
             </ul>
 
-            <p className="text-xs text-ink/50 uppercase tracking-wide mb-2">Estimated totals</p>
-            <div className="grid grid-cols-4 gap-3 text-center mb-4">
+            <p className="label-caps mb-2">Estimated totals</p>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
               <Stat label="Calories" value={Math.round(totals.calories).toString()} />
               <Stat label="Protein" value={`${totals.proteinG.toFixed(0)}g`} />
               <Stat label="Carbs" value={`${totals.carbsG.toFixed(0)}g`} />
@@ -160,22 +165,13 @@ export default function PhotoScanPage() {
             <button
               onClick={handleLog}
               disabled={logging || logged}
-              className="bg-glaucous text-chalk px-4 py-2 text-sm font-medium hover:bg-glaucousDark transition-colors disabled:opacity-60"
+              className="btn-primary"
             >
               {logged ? "Logged ✓" : logging ? "Logging…" : "Log this meal"}
             </button>
           </div>
         )}
       </div>
-    </div>
-  );
-}
-
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <div>
-      <p className="readout text-lg text-ink">{value}</p>
-      <p className="text-[11px] text-ink/50 uppercase tracking-wide">{label}</p>
     </div>
   );
 }
